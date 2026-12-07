@@ -1,7 +1,7 @@
 {
   "name": "@fairgarden/monolith",
   "version": "0.1.0-alpha.1",
-  "packageManager": "pnpm@10.28.0+sha512.05df71d1421f21399e053fde567cea34d446fa02c76571441bfc1c7956e98e363088982d940465fd34480d4d90a0668bc12362f8aa88000a64e83d0b0e47be48",
+  "packageManager": "pnpm@12.6.0+sha512.3ef68f951cb111ac204b4a5a16f0b2ddf0da56a96e0413e81d855d9f0b55ef926714709028e1cd00c405c2c5fb7b9e8ec4dc46777c805d0373c2f2ff00fd20ec",
   "description": "Compose several Next.js apps into a single deployable monolith",
   "repository": {
     "type": "git",
@@ -46,23 +46,23 @@
     "next-version": "fg-dist next-version"
   },
   "dependencies": {
-    "@babel/parser": "^7.29.9",
-    "@fairgarden/distribution": "^0.1.0-alpha.6",
+    "@babel/parser": "^8.1.5",
+    "@fairgarden/distribution": "^0.1.0-alpha.7",
     "merge-package.json": "^9.1.0",
-    "semver": "^7.8.5",
-    "sync-directory": "^6.0.5"
+    "semver": "^7.8.6",
+    "sync-directory": "^6.0.6"
   },
   "devDependencies": {
-    "@babel/types": "^8.0.6",
+    "@babel/types": "^8.1.5",
     "@types/babel__parser": "^7.1.5",
-    "@types/node": "^26.6.2",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/semver": "^7.8.0",
-    "@typescript-eslint/eslint-plugin": "^8.70.0",
-    "@typescript-eslint/parser": "^8.70.0",
-    "eslint": "^9.39.5",
-    "next": "^16.3.5",
-    "react": "^19.3.0",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^10.16.0",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
