@@ -6,5 +6,6 @@
 - Deploys to Vercel: an app's `public/` assets are real files while `next build` runs, so they are no longer copied as broken links ([#1](https://github.com/fairgarden/monolith/pull/1))
 - Update dependencies, among them `@babel/parser` 8, which needs Node 22.18 or later ([#5](https://github.com/fairgarden/monolith/pull/5))
 - Don't install a second workspace before `pnpm run` inside a distribution ([#6](https://github.com/fairgarden/monolith/pull/6))
+- Commit a deduped `pnpm-lock.yaml`, so CI and releases install exactly what was resolved ([#7](https://github.com/fairgarden/monolith/pull/7))
 
 ## 0.1.0-alpha.0
