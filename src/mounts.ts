@@ -11,8 +11,10 @@ export const MOUNTS_ENV = 'MONOLITH_MOUNTS'
 
 /**
  * Environment variable carrying what each mounted app says about itself: its
- * mount, and the `fairgarden` part of its package.json, as a JSON object keyed
- * by package name.
+ * mount, whether its routes sit under a tenant segment (`app/[tenant]/`, from
+ * `@fairgarden/indicators`, which on a preview puts the tenant after the
+ * mount), and the `fairgarden` part of its package.json, as a JSON object
+ * keyed by package name.
  *
  * So an app can find the others it works with in the same deployment and wire
  * itself to them — an identity service enrolling the apps that sign in with

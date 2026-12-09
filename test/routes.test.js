@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { test } from 'node:test'
 import { prefixPath } from '../dist/routes.js'
 import { mergeRewrites, mergeRedirects, mergeHeaders } from '../dist/routes.js'
@@ -165,4 +168,63 @@ test('keeps apps in declaration order', async () => {
     merged.map((r) => r.source),
     ['/id/a', '/members/a']
   )
+})
+
+/**
+ * An app with both routers' APIs, under a tenant segment, as apps/id has:
+ * the OIDC provider in the Pages Router, everything else in the App Router.
+ */
+const bothRouters = () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'both-routers-'))
+  const file = (relative) => {
+    mkdirSync(path.dirname(path.join(root, relative)), { recursive: true })
+    writeFileSync(path.join(root, relative), '')
+  }
+  file('pages/api/[tenant]/oidc/[...path].ts')
+  file('app/api/[tenant]/v1alpha1/sessions/[name]/route.ts')
+  file('app/api/[tenant]/route.ts')
+  file('app/[tenant]/[locale]/page.tsx')
+  return {
+    ...app('id', {}, true),
+    root,
+    appDir: path.join(root, 'app'),
+    pagesDir: path.join(root, 'pages'),
+    pagesApiDir: path.join(root, 'pages', 'api'),
+  }
+}
+
+test('sends an /api path to whichever router serves it, when an app has both', async () => {
+  const tenant = ':tenant((?:host~|path~)[^/]+)'
+  const id = {
+    ...bothRouters(),
+    nextConfig: {
+      rewrites: async () => ({
+        // What @fairgarden/indicators writes for an API, which the App Router serves here.
+        beforeFiles: [
+          { source: '/api/:path*', destination: '/api/host~:tenant/:path*' },
+          { source: `/${tenant}/api/:path*`, destination: '/api/path~:tenant/:path*' },
+        ],
+        // And the app's own way to its provider, which only the Pages Router has.
+        afterFiles: [{ source: `/${tenant}/oidc/:path+`, destination: '/api/:tenant/oidc/:path+' }],
+      }),
+      headers: async () => [{ source: '/api/v1alpha1/:path*', headers: [{ key: 'X-Frame-Options', value: 'DENY' }] }],
+    },
+  }
+  const merged = await (await mergeRewrites({}, [id]))()
+  assert.deepEqual(merged.beforeFiles, [
+    { source: '/id/api/:path*', destination: '/id/api/host~:tenant/:path*' },
+    { source: `/id/${tenant}/api/:path*`, destination: '/id/api/path~:tenant/:path*' },
+  ])
+  assert.deepEqual(merged.afterFiles, [
+    { source: `/id/${tenant}/oidc/:path+`, destination: '/api/id/:tenant/oidc/:path+' },
+  ])
+  const [header] = await (await mergeHeaders({}, [id]))()
+  assert.equal(header.source, '/id/api/v1alpha1/:path*')
+})
+
+test('keeps every /api path in the Pages Router for an app with no App Router API', async () => {
+  const id = { ...bothRouters(), appDir: '/nowhere/app' }
+  id.nextConfig = { rewrites: async () => [{ source: '/api/:path*', destination: '/api/x/:path*' }] }
+  const merged = await (await mergeRewrites({}, [id]))()
+  assert.deepEqual(merged.afterFiles, [{ source: '/api/id/:path*', destination: '/api/id/x/:path*' }])
 })
