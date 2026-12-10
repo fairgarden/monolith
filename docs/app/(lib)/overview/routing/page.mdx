@@ -41,6 +41,14 @@ This applies only to apps that actually have a `pages/api`. For everything else
 any other path. [`prefixPath`](/functions/prefixPath) is the function that
 decides.
 
+An app can have both: its OIDC provider in `pages/api/[tenant]/oidc/`, say,
+beside an App Router API in `app/api/[tenant]/`. Then each `/api` path in its
+config goes where a route can answer it, judged by the names in the two
+trees: to the Pages Router only when nothing in `app/api` could, and otherwise
+under the app's mount. A pattern either could answer, such as the `/api/:path*`
+that `@fairgarden/indicators` writes to put a tenant after `/api`, goes to the
+App Router, so the Pages Router gets only what nothing else serves.
+
 ## Config that cannot be merged
 
 Some options describe the whole deployment, so merging them is meaningless.

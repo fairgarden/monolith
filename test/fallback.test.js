@@ -88,7 +88,16 @@ test('tells each app what the others it is mounted beside say about themselves',
     'phase-production-build'
   )
   assert.deepEqual(JSON.parse(config.env.MONOLITH_APPS), {
-    '@acme/widget': { mount: '/widget', fairgarden: { idClient: { name: 'Widget' } } },
+    '@acme/widget': { mount: '/widget', tenant: false, fairgarden: { idClient: { name: 'Widget' } } },
   })
+})
+
+test('says which apps have a tenant segment, which on a preview puts the tenant after their mount', async () => {
+  const root = fixture({ checkoutHasRoutes: true })
+  mkdirSync(path.join(root, 'modules', 'widget', 'app', '[tenant]'))
+  const config = await withMonolith({}, { widget: { root: 'modules/widget' } }, { root, selfReference: false })(
+    'phase-production-build'
+  )
+  assert.equal(JSON.parse(config.env.MONOLITH_APPS)['@acme/widget'].tenant, true)
 })
 

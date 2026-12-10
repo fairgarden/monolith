@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import type { NextConfig } from 'next'
 import { assertCompatible } from './compat.ts'
@@ -136,7 +136,19 @@ export const withMonolith = (
     const described = Object.fromEntries(
       resolved.flatMap((app) =>
         app.packageName
-          ? [[app.packageName, { mount: app.prefix, fairgarden: fairgardenOf(app.root) }]]
+          ? [
+              [
+                app.packageName,
+                {
+                  mount: app.prefix,
+                  // Its routes under a tenant segment: on a preview, the
+                  // tenant comes after its mount, which an app linking to it
+                  // has to know.
+                  tenant: existsSync(path.join(app.appDir, '[tenant]')),
+                  fairgarden: fairgardenOf(app.root),
+                },
+              ],
+            ]
           : []
       )
     )
