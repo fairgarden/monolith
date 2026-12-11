@@ -61,7 +61,17 @@ export interface MonolithApp {
   nextConfig?: NextConfig | NextConfigFn | false
 }
 
-export type NextConfigFn = (phase: string) => NextConfig | Promise<NextConfig>
+/**
+ * What the monolith passes an app's config function besides the phase: what
+ * Next would, and the app's own folders, since the process runs in the
+ * monolith's. A plugin that works from the app's directory reads them here.
+ */
+export interface MountContext {
+  defaultConfig: NextConfig
+  mount: { name: string; root: string; appDir: string }
+}
+
+export type NextConfigFn = (phase: string, context?: MountContext) => NextConfig | Promise<NextConfig>
 
 /** Mount name -> app. A bare string is shorthand for a package name or path. */
 export type MonolithApps = Record<string, string | MonolithApp>

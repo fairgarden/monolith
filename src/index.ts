@@ -4,6 +4,7 @@ import type { NextConfig } from 'next'
 import { assertCompatible } from './compat.ts'
 import { linkApps } from './link.ts'
 import { materialisePublic } from './materialise.ts'
+import { carriedPlugins, withoutCarried } from './plugins.ts'
 import { resolveApps } from './resolve.ts'
 import { mergeHeaders, mergeRedirects, mergeRewrites } from './routes.ts'
 import { APPS_ENV, MOUNTS_ENV } from './mounts.ts'
@@ -21,8 +22,10 @@ export type {
   MonolithApp,
   MonolithApps,
   MonolithOptions,
+  MountContext,
   ResolvedApp,
 } from './types.ts'
+export { PLUGINS, type MonolithPlugin } from './plugins.ts'
 export { prefixPath } from './routes.ts'
 
 export { APPS_ENV, MOUNTS_ENV } from './mounts.ts'
@@ -99,7 +102,14 @@ export const withMonolith = (
     const root = options.root ?? process.cwd()
     const resolved = await resolveApps(root, apps, phase)
 
-    assertCompatible(nextConfig, resolved, root)
+    // What an app's plugins set, the monolith carries: it applies each plugin
+    // once, below. What is left is the app's own.
+    assertCompatible(
+      nextConfig,
+      resolved.map((app) => ({ ...app, nextConfig: withoutCarried(app.nextConfig) })),
+      root
+    )
+    const plugins = carriedPlugins(resolved)
     registered = resolved
 
     // Not fatal: the app still serves every page, only nobody arriving at its
@@ -153,7 +163,7 @@ export const withMonolith = (
       )
     )
 
-    return {
+    const merged: NextConfig = {
       ...nextConfig,
       env: {
         ...nextConfig.env,
@@ -164,6 +174,7 @@ export const withMonolith = (
       redirects: await mergeRedirects(nextConfig, resolved),
       headers: await mergeHeaders(nextConfig, resolved),
     }
+    return plugins.reduce((config, plugin) => plugin.apply(config), merged)
   }
 }
 
