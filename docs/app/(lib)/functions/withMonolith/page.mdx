@@ -59,6 +59,11 @@ withMonolith(config, {
 | `pagesDir` | `pages/`, then `src/pages/`, omitted when absent |
 | `nextConfig` | the app's own `next.config.*`; `false` to merge none |
 
+An app's config may be a function, as Next allows. The monolith calls it with
+the phase and, besides Next's `defaultConfig`, `mount`: the app's `name`, its
+`root` and its `appDir`. The process runs in the monolith's folder, so a
+plugin that works from the app's own reads them here.
+
 ### `options`
 
 | Field | Default | Meaning |
@@ -75,6 +80,14 @@ Writes the committed mount symlinks, derives whatever Next reads from them,
 merges the apps' routing config, and sets `MONOLITH_MOUNTS` so each app can find
 out where it lives.
 
+It also brings along the config plugins the apps use. A plugin can list itself
+on the config it returns, under `Symbol.for('@fairgarden/monolith.plugins')`,
+with the options it set that the app did not and a function that adds the
+same to another config. The monolith carries those options instead of
+refusing them, and applies each plugin to its own config once.
+`withLocalization` from `@fairgarden/localization` is one: an app's `.ftl`
+files need its loader rule wherever the app builds.
+
 ## Throws
 
 When an app needs a newer Next than the monolith, or a different major — see
@@ -84,6 +97,9 @@ When an app sets `basePath` or `distDir`, or disagrees with the monolith about
 `i18n`, `trailingSlash`, `skipTrailingSlashRedirect`,
 `skipMiddlewareUrlNormalize`, `output` or `assetPrefix`. Also when a mount name
 is not usable as a URL segment, or an app has no routes directory.
+
+When two apps use one plugin with different options, which one monolith
+cannot apply to both.
 
 Everything it can find is reported at once, and nothing is linked when a check
 fails, so a refused build leaves no half-written tree behind.

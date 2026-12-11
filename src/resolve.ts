@@ -3,7 +3,7 @@ import { readFileSync, realpathSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { NextConfig } from 'next'
-import type { MonolithApp, MonolithApps, ResolvedApp } from './types.ts'
+import type { MonolithApp, MonolithApps, MountContext, ResolvedApp } from './types.ts'
 
 /** Config file names Next itself accepts, in the order Next looks for them. */
 const CONFIG_FILES = [
@@ -145,10 +145,21 @@ const readPackageName = (root: string): string | undefined => {
   }
 }
 
+/** Next's defaults, as Next passes a config function them; none outside an install. */
+const defaultConfigOf = (root: string): NextConfig => {
+  try {
+    return createRequire(path.join(root, 'package.json'))('next/dist/server/config-shared')
+      .defaultConfig as NextConfig
+  } catch {
+    return {}
+  }
+}
+
 const loadNextConfig = async (
   root: string,
   phase: string,
-  name: string
+  name: string,
+  context: MountContext
 ): Promise<NextConfig> => {
   const configPath = CONFIG_FILES.map((file) => path.join(root, file)).find(isFile)
   if (!configPath) return {}
@@ -164,7 +175,7 @@ const loadNextConfig = async (
     )
   }
 
-  const config = typeof loaded === 'function' ? await loaded(phase) : loaded
+  const config = typeof loaded === 'function' ? await loaded(phase, context) : loaded
   return (config ?? {}) as NextConfig
 }
 
@@ -203,11 +214,15 @@ export const resolveApps = async (
           ? path.join(pagesDir, 'api')
           : undefined
 
+      const context: MountContext = {
+        defaultConfig: defaultConfigOf(root),
+        mount: { name, root, appDir },
+      }
       const nextConfig =
         app.nextConfig === false
           ? {}
           : (app.nextConfig ??
-            (await loadNextConfig(root, phase, name)))
+            (await loadNextConfig(root, phase, name, context)))
 
       return {
         name,
@@ -222,7 +237,7 @@ export const resolveApps = async (
         pagesApiDir,
         apiViaPages: pagesApiDir !== undefined,
         nextConfig:
-          typeof nextConfig === 'function' ? await nextConfig(phase) : nextConfig,
+          typeof nextConfig === 'function' ? await nextConfig(phase, context) : nextConfig,
       }
     })
   )
