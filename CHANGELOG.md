@@ -9,5 +9,6 @@
 - Don't install a second workspace before `pnpm run` inside a distribution ([#6](https://github.com/fairgarden/monolith/pull/6))
 - Commit a deduped `pnpm-lock.yaml`, so CI and releases install exactly what was resolved ([#7](https://github.com/fairgarden/monolith/pull/7))
 - An app with both a Pages Router and an App Router API has each `/api` path in its config mounted where a route can answer it, the App Router's when both could, so a tenant segment's `/api/:path*` rewrite reaches `app/api/[tenant]/`; and `MONOLITH_APPS` says which apps have a tenant segment (`tenant`), whose tenant comes after their mount on a preview ([#8](https://github.com/fairgarden/monolith/pull/8))
+- Build the docs on `@fairgarden/design` 0.1.0-alpha.4 ([#10](https://github.com/fairgarden/monolith/pull/10))
 
 ## 0.1.0-alpha.0
