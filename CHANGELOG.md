@@ -1,5 +1,7 @@
 # Changelog
 
+## 0.1.0-alpha.2
+
 ## 0.1.0-alpha.1
 
 - Bring along the config plugins a mounted app uses: a plugin that lists itself on the app's config, as `withLocalization` does, is applied to the monolith's config once instead of its options being refused; and an app's config function is passed `mount`, the app's own folders ([#9](https://github.com/fairgarden/monolith/pull/9))
